@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEARNING ASSISTANT v1.1.0</title>
+  <link rel="stylesheet" href="style.css?v=1.1.4">
+</head>
+
+<body id="app">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <h1>LEARNING ASSISTANT</h1>
+        <span class="version">v1.1.0</span>
+      </div>
+
+      <div class="header-controls">
+        <button id="toggle-dark-mode" class="icon-btn theme-button" title="Toggle Dark Mode">🌙</button>
+      </div>
+    </div>
+
+    <p class="meta">Status: <span id="status-indicator">Online</span> | Archive: <span id="cache-status">Active</span>
+    </p>
+
+    <div class="search-container">
+      <form id="search-form" class="search-form">
+        <div class="search-input-wrapper">
+          <input type="text" id="query" placeholder="Search for topics, formulas, concepts..." autocomplete="off"
+            required>
+          <div id="suggestions-dropdown" class="suggestions-dropdown" style="display: none;">
+            <ul id="suggestions-list"></ul>
+          </div>
+        </div>
+        <button type="submit" class="search-btn">🔍 Search</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="archive-nav active">
+      <div class="nav-header">
+        <h3>ARCHIVE</h3>
+      </div>
+
+      <!-- Favorites Section -->
+      <div class="nav-section">
+        <h4>★ Favorites</h4>
+        <ul id="favorites-list" class="nav-list">
+          <li class="empty-state">No favorites yet</li>
+        </ul>
+      </div>
+
+      <!-- Search History Section -->
+      <div class="nav-section">
+        <h4>⟵ Recent Searches</h4>
+        <ul id="history-list" class="nav-list">
+          <li class="empty-state">No search history</li>
+        </ul>
+        <button id="clear-history-btn" class="clear-btn">Clear History</button>
+      </div>
+
+      <!-- Topics Section -->
+      <div class="nav-section">
+        <h4>📚 Topics</h4>
+        <ul id="topic-list" class="nav-list">
+          <!-- Topics populated by JS -->
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- Welcome Section -->
+      <div id="welcome" class="welcome-section">
+        <div class="welcome-content">
+          <h2>Welcome to the Knowledge Base</h2>
+          <p>
+            Navigate through the archive structure by choosing a topic from the sidebar,
+            or use the search utility above to discover and retrieve knowledge efficiently.
+          </p>
+          <div class="welcome-features">
+            <div class="feature">
+              <h4>🔍 Smart Search</h4>
+              <p>Find topics with real-time suggestions</p>
+            </div>
+            <div class="feature">
+              <h4>★ Save Favorites</h4>
+              <p>Bookmark topics for quick access</p>
+            </div>
+            <div class="feature">
+              <h4>⬇ Export Content</h4>
+              <p>Download in Markdown or JSON</p>
+            </div>
+            <div class="feature">
+              <h4>⚙ Advanced Filters</h4>
+              <p>Filter by category, type, and more</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Display Section -->
+      <section id="display" class="results-section" style="display: none;">
+        <div class="results-header">
+          <div>
+            <h2 id="title"></h2>
+            <div id="meta-info" class="meta"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button id="toggle-favorite-btn" class="action-btn" title="Add to Favorites">★ Favorite</button>
+
+            <div class="export-menu">
+              <button id="export-btn" class="action-btn" title="Export Results">⬇ Export</button>
+              <div id="export-options" class="dropdown-menu" style="display: none;">
+                <button class="export-option" data-format="markdown">📝 Markdown</button>
+                <button class="export-option" data-format="json">♠ JSON</button>
+              </div>
+            </div>
+
+            <button id="filter-btn" class="action-btn" title="Filter Results">⚙ Filter</button>
+          </div>
+        </div>
+
+        <!-- Filter Panel -->
+        <div id="filter-panel" class="filter-panel" style="display: none;">
+          <div class="filter-group">
+            <label>
+              <input type="checkbox" id="filter-formulas" checked>
+              <span>Formulas</span>
+            </label>
+            <label>
+              <input type="checkbox" id="filter-diagrams" checked>
+              <span>Diagrams</span>
+            </label>
+            <label>
+              <input type="checkbox" id="filter-videos" checked>
+              <span>Videos</span>
+            </label>
+            <label>
+              <input type="checkbox" id="filter-resources" checked>
+              <span>Resources</span>
+            </label>
+          </div>
+          <button id="apply-filters-btn" class="btn-primary">Apply Filters</button>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-section" class="content-section">
+          <h3>Summary</h3>
+          <p id="summary"></p>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="results-grid">
+          <div class="left-panel">
+            <!-- Formulas -->
+            <div id="formulas-container" class="result-container"></div>
+            <!-- Diagrams -->
+            <div id="diagrams-container" class="result-container"></div>
+          </div>
+
+          <div class="right-panel">
+            <!-- Videos -->
+            <div id="videos-container" class="result-container"></div>
+            <!-- Web Resources -->
+            <div id="web-resources-container" class="result-container"></div>
+            <!-- Applications -->
+            <div id="applications-container" class="result-container"></div>
+            <!-- Usage -->
+            <div id="usage-container" class="result-container"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p class="meta">
+      Data status: <span id="data-status">Ready</span> |
+      <a href="javascript:void(0);" id="restart-link">[RESTART]</a>
+    </p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
